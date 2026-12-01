@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/media/duke-line-cover.png" alt="Duke Line. An Android overlay for planning Rocket Backpack routes." width="960"></p>
+<p align="center"><img src="docs/media/duke-line-cover.png" alt="Duke Line shows two deployment options for a Rocket Backpack target." width="960"></p>
 
 <p align="center">
   <a href="https://github.com/EhosanurRahmanRomi/duke-line/releases/latest"><strong>Download for Android</strong></a>
@@ -8,7 +8,7 @@
 
 # Duke Line
 
-Tap a target on the village and get an estimated Rocket Backpack flight line and deployment marker for Dragon Duke. The guide follows the village as you pan and zoom, then clears on its own.
+Tap a target on the village to get two suggested Dragon Duke deployment markers for Rocket Backpack. Both rings track the village as you pan and zoom and clear automatically.
 
 <table>
 <tr>
@@ -35,9 +35,9 @@ Requires Android 8.0 or newer. The release includes SHA-256 checksums for both A
 
 1. Open a village in landscape with enough of the field visible to establish its center.
 2. Tap the floating circle, then the ground tile you want the Duke to cross.
-3. The hollow ring marks the suggested drop. The game receives your next touch. Activate the Backpack before the Duke moves away from the drop tile.
+3. Choose either of the two opposite drop rings. The game receives your next touch. Activate the Backpack before the Duke moves away from the drop tile.
 
-The overlay tracks visible landmarks during pans and pinches. If the village is hidden or difficult to locate, it shows a status message. The placement is an estimate. The game determines legal deployment tiles and the actual flight.
+The detector estimates the ground center using the opposing 9 and 3 o’clock corners and checks their surrounding terrain. If the app cannot resolve the corners, hold the floating circle, tap **Set corners**, and mark the left and right corners of the ground grid before tapping the target. The game determines legal deployment tiles and the actual flight.
 
 ## Guide settings
 
@@ -45,14 +45,14 @@ Open **Guide settings** in the app or hold the floating circle and tap **Setting
 
 | Setting | Options |
 | --- | --- |
-| Appearance | Color presets or custom HEX, line width, opacity, smooth edges |
+| Appearance | Color presets or custom HEX, ring thickness, opacity, smooth edges |
 | Sizes | Drop-marker diameter and floating-circle size |
 | Tracking quality | Economy, Balanced or High |
 | Guide duration | 5–30 seconds, with 15 seconds as the default |
 
 **Try a practice target** opens the original demo board without screen-capture permission.
 
-<a href="docs/media/practice.png"><img src="docs/media/practice.png" alt="A flight line and hollow deployment marker drawn on Duke Line's original practice board" width="840"></a>
+<a href="docs/media/practice.png"><img src="docs/media/practice.png" alt="Opposite deployment rings on the original Duke Line practice board" width="840"></a>
 
 ## Privacy and support
 

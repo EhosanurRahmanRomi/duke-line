@@ -9,7 +9,7 @@ final class BoardView extends View {
     interface Tap { void at(float x,float y); }
     Bitmap picture;
     Field field;
-    Field.Route route;
+    Field.Drops drops;
     GuidePreferences preferences;
     Tap onTap;
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
@@ -27,7 +27,7 @@ final class BoardView extends View {
         p.setStyle(Paint.Style.FILL);p.setColor(-1);
         c.drawBitmap(picture,null,new RectF(0,0,picture.getWidth(),picture.getHeight()),p);
         float u=picture.getWidth()/650f;
-        if(field!=null && route==null) {
+        if(field!=null && drops==null) {
             Field f=field; Path outline=new Path();
             outline.moveTo(f.cx-f.rx,f.cy);outline.lineTo(f.cx,f.cy-f.ry);
             outline.lineTo(f.cx+f.rx,f.cy);outline.lineTo(f.cx,f.cy+f.ry);outline.close();
@@ -36,17 +36,18 @@ final class BoardView extends View {
             stroke(Palette.AQUA,1.4f*u);
             c.drawLine(f.cx-5*u,f.cy,f.cx+5*u,f.cy,p);c.drawLine(f.cx,f.cy-5*u,f.cx,f.cy+5*u,p);
         }
-        if(route!=null) drawRoute(c);
+        if(drops!=null) drawDrops(c);
         c.restore();
     }
     private void stroke(int color,float width) {
         p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(width);p.setColor(color);p.setStrokeCap(Paint.Cap.ROUND);
     }
-    private void drawRoute(Canvas c) {
-        Field.Route r=route;
+    private void drawDrops(Canvas c) {
         float scale=Math.min((float)getWidth()/picture.getWidth(),(float)getHeight()/picture.getHeight());
-        if(scale>0)GuideView.drawLine(c,p,r.startX,r.startY,r.endX,r.endY,preferences,
-            getResources().getDisplayMetrics().density/scale,.78f);
+        if(scale<=0)return;
+        float density=getResources().getDisplayMetrics().density/scale;
+        GuideView.drawMarker(c,p,drops.firstX,drops.firstY,preferences,density,.78f);
+        GuideView.drawMarker(c,p,drops.secondX,drops.secondY,preferences,density,.78f);
     }
     @Override public boolean onTouchEvent(MotionEvent e) {
         if(onTap==null || picture==null)return false;

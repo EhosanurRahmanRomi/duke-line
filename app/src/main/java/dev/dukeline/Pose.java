@@ -10,7 +10,7 @@ final class Pose {
     Pose inverse(){return new Pose(1/scale,-dx/scale,-dy/scale);}
     Pose after(Pose first){return new Pose(scale*first.scale,x(first.dx),y(first.dy));}
     Field apply(Field f){return new Field(x(f.cx),y(f.cy),scale*f.rx,scale*f.ry);}
-    Field.Route apply(Field.Route r){
-        return new Field.Route(x(r.startX),y(r.startY),x(r.endX),y(r.endY),x(r.targetX),y(r.targetY));
+    Field.Drops apply(Field.Drops drops){
+        return new Field.Drops(x(drops.firstX),y(drops.firstY),x(drops.secondX),y(drops.secondY));
     }
 }

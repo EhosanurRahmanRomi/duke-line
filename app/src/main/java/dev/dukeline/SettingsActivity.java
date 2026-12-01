@@ -63,8 +63,8 @@ public final class SettingsActivity extends Activity {
         LinearLayout body=new LinearLayout(this);body.setOrientation(wide?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
         root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
         preview=new BoardView(this);preview.picture=BoardView.practice();
-        preview.route=new Field(480,248,308,220).aim(588,218,false);
-        preview.setContentDescription("Preview of the line and drop marker");
+        preview.drops=new Field(480,248,308,220).drops(588,218);
+        preview.setContentDescription("Preview of both drop markers");
         preview.setBackground(Palette.box(this,0xff182b26,Palette.BORDER,16));preview.setClipToOutline(true);
         LinearLayout previewCard=column();previewCard.setPadding(dp(16),0,dp(16),0);
         add(previewCard,Palette.text(this,"Live preview",14,Palette.MUTED,true),4,-2);
@@ -78,7 +78,7 @@ public final class SettingsActivity extends Activity {
         LinearLayout appearance=section(controls,"Appearance",0);
         colorValue=Palette.text(this,"",14,Palette.PAPER,true);add(appearance,colorValue,0,-2);
         swatches=new LinearLayout(this);add(appearance,swatches,7,44);refreshColors();
-        slider(appearance,"Line width",GuidePreferences.WIDTH,5,45,current.width,
+        slider(appearance,"Ring thickness",GuidePreferences.WIDTH,5,45,current.width,
             value->String.format(Locale.US,"%.1f dp",value*.1));
         slider(appearance,"Drop marker diameter",GuidePreferences.MARKER,8,34,current.marker,value->value+" dp");
         slider(appearance,"Guide opacity",GuidePreferences.OPACITY,25,100,current.opacity,value->value+"%");

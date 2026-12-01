@@ -1,28 +1,34 @@
 package dev.dukeline;
 
-/** All coordinates are in the captured image, including after a display rotation. */
+/** The horizontal ground diagonal comes from the two opposing village corners. */
 final class Field {
-    final float cx, cy, rx, ry;
-    Field(float cx, float cy, float rx, float ry) {
-        this.cx = cx; this.cy = cy; this.rx = rx; this.ry = ry;
+    final float cx,cy,rx,ry;
+    Field(float cx,float cy,float rx,float ry){this.cx=cx;this.cy=cy;this.rx=rx;this.ry=ry;}
+    static Field fromCorners(float leftX,float leftY,float rightX,float rightY){
+        float rx=(rightX-leftX)*.5f;
+        return new Field((leftX+rightX)*.5f,(leftY+rightY)*.5f,rx,rx*SideCorners.SLOPE);
     }
-    float distance(float x, float y) {
-        return Math.abs(x - cx) / rx + Math.abs(y - cy) / ry;
+    static Field calibrated(float leftX,float leftY,float rightX,float rightY,int width){
+        float span=rightX-leftX;
+        if(span<width*.28f || Math.abs(leftY-rightY)>Math.max(5,span*.033f))return null;
+        return fromCorners(leftX,leftY,rightX,rightY);
     }
-    Route aim(float x, float y, boolean reverse) {
-        float length = distance(x, y);
-        if (length > 1.035f) return null;
-        // A center target admits many routes. Use the left-to-right axis by default.
-        float dx = rx, dy = 0;
-        if (length > .00001f) { dx = (x - cx) / length; dy = (y - cy) / length; }
-        float sign = reverse ? 1 : -1;
-        return new Route(cx + sign * dx * 1.04f, cy + sign * dy * 1.04f,
-            cx - sign * dx * 1.04f, cy - sign * dy * 1.04f, x, y);
+    float distance(float x,float y){return Math.abs(x-cx)/rx+Math.abs(y-cy)/ry;}
+    Drops drops(float x,float y){
+        float r=distance(x,y);
+        if(r>1.15f)return null;
+        // A target at the center has no stable axis. Use 9 and 3 o'clock.
+        float dx=rx,dy=0;
+        if(r>.024f){dx=(x-cx)/r;dy=(y-cy)/r;}
+        boolean positive=dx>0 || (dx==0 && dy>0);
+        float entry=Math.max(1.035f,r+.025f);
+        float first=positive?-1.035f:entry,second=positive?entry:-1.035f;
+        return new Drops(cx+dx*first,cy+dy*first,cx+dx*second,cy+dy*second);
     }
-    static final class Route {
-        final float startX, startY, endX, endY, targetX, targetY;
-        Route(float sx,float sy,float ex,float ey,float tx,float ty) {
-            startX=sx; startY=sy; endX=ex; endY=ey; targetX=tx; targetY=ty;
+    static final class Drops {
+        final float firstX,firstY,secondX,secondY;
+        Drops(float firstX,float firstY,float secondX,float secondY){
+            this.firstX=firstX;this.firstY=firstY;this.secondX=secondX;this.secondY=secondY;
         }
     }
 }

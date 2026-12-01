@@ -38,6 +38,9 @@ public final class OverlayService extends Service {
     private View bubble,menu,layer;
     private FrameLayout pendingGuard;
     private float earlyX=Float.NaN,earlyY;
+    private int cornerStep;
+    private float leftX,leftY;
+    private TextView pickHint;
     private static final int WRAP=WindowManager.LayoutParams.WRAP_CONTENT,FULL=WindowManager.LayoutParams.MATCH_PARENT;
     private static final int BASE=WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN|
         WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
@@ -124,6 +127,7 @@ public final class OverlayService extends Service {
         remove(menu);remove(bubble);bubble=null;
         LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER);row.setBackground(Palette.box(this,Palette.INK,Palette.BORDER,12));
         row.addView(Palette.button(this,"Start",true,this::scan));
+        row.addView(Palette.button(this,"Set corners",false,()->scan(true)));
         row.addView(Palette.button(this,"Settings",false,()->startActivity(
             new Intent(this,SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
         row.addView(Palette.button(this,"Stop",false,this::stopSelf));
@@ -144,16 +148,18 @@ public final class OverlayService extends Service {
         });
         wm.addView(guard,params(FULL,FULL,WindowManager.LayoutParams.FLAG_FULLSCREEN));return guard;
     }
-    private void scan(){
+    private void scan(){scan(false);}
+    private void scan(boolean calibrate){
         if(session!=null)return;
         dimensions();
         if(screenW<=screenH){dropGuard();say("Open the village in landscape.");showBubble();return;}
         FrameLayout guard=pendingGuard!=null?pendingGuard:newGuard();pendingGuard=null;
         remove(bubble);bubble=null;remove(menu);menu=null;layer=guard;
-        picking=true;int id=++ticket;
+        picking=true;cornerStep=calibrate?1:0;int id=++ticket;
         LinearLayout hint=new LinearLayout(this);hint.setGravity(Gravity.CENTER_VERTICAL);
         hint.setPadding(dp(8),0,0,0);hint.setBackground(Palette.box(this,0xdc14241b,0,12));
-        hint.addView(Palette.text(this,"Tap your target",13,Palette.PAPER,true));
+        pickHint=Palette.text(this,calibrate?"Tap the 9 o’clock ground corner":"Tap your target",13,Palette.PAPER,true);
+        hint.addView(pickHint);
         TextView close=Palette.button(this,"×",false,this::idle);close.setContentDescription("Cancel target selection");hint.addView(close);
         FrameLayout.LayoutParams hp=new FrameLayout.LayoutParams(WRAP,WRAP,Gravity.TOP|Gravity.LEFT);hp.leftMargin=dp(12);hp.topMargin=dp(4);
         guard.addView(hint,hp);
@@ -161,10 +167,10 @@ public final class OverlayService extends Service {
         frameW=Math.min(screenW,scanPreferences.quality.frameWidth);frameH=Math.max(1,Math.round(screenH*frameW/(float)screenW));
         try{
             session=new TrackingSession(frameW,frameH,scanPreferences.quality.intervalMs,vision,memory,new TrackingSession.Listener(){
-                public void update(Field.Route r){
+                public void update(Field.Drops drops){
                     main.post(()->{
                         if(id!=ticket || !(layer instanceof GuideView) || SystemClock.uptimeMillis()>=deadline)return;
-                        GuideView v=(GuideView)layer;v.route=r;v.invalidate();
+                        GuideView v=(GuideView)layer;v.drops=drops;v.invalidate();
                     });
                 }
                 public void failed(){main.post(()->{if(ticket==id){say("Screen capture stopped. Open Duke Line to try again.");idle();}});}
@@ -178,6 +184,15 @@ public final class OverlayService extends Service {
     }
     private void accept(float rawX,float rawY){
         if(!picking || session==null)return;
+        if(cornerStep==1){
+            leftX=rawX;leftY=rawY;cornerStep=2;pickHint.setText("Tap the 3 o’clock ground corner");return;
+        }
+        if(cornerStep==2){
+            Field known=Field.calibrated(leftX,leftY,rawX,rawY,screenW);
+            if(known==null){cornerStep=1;pickHint.setText("Corners must align. Tap 9 o’clock again");return;}
+            session.calibrate(leftX/screenW,leftY/screenH,rawX/screenW,rawY/screenH);
+            cornerStep=0;pickHint.setText("Tap your target");return;
+        }
         picking=false;
         long selectedAt=SystemClock.uptimeMillis();deadline=selectedAt+1000L*scanPreferences.duration;
         remove(layer);
@@ -193,12 +208,12 @@ public final class OverlayService extends Service {
         statusCheck=new Runnable(){public void run(){
             if(ticket!=id || session==null)return;
             String message=null;
-            if(guide.route==null)switch(session.status()){
+            if(guide.drops==null)switch(session.status()){
                 case WAITING: message="Waiting for a screen image";break;
                 case OUTSIDE: message="Target outside the detected village";break;
                 case NO_LANDMARKS: message="Show the village to locate your target";break;
                 case LOST: message="Finding the village again…";break;
-                default: message="Zoom out slightly to show the village edges";break;
+                default: message="Show both corners, or hold the circle to set them";break;
             }
             guide.setMessage(message);main.postDelayed(this,500);
         }};
@@ -208,7 +223,7 @@ public final class OverlayService extends Service {
         Log.i("DukeLine","Target accepted; touch-through active");
     }
     private void endSession(){
-        ++ticket;picking=false;
+        ++ticket;picking=false;cornerStep=0;pickHint=null;
         if(expiry!=null){main.removeCallbacks(expiry);expiry=null;}
         if(statusCheck!=null){main.removeCallbacks(statusCheck);statusCheck=null;}
         if(display!=null)try{display.setSurface(null);}catch(RuntimeException ignored){}

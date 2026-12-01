@@ -12,7 +12,7 @@ The script stores the signing key and its password in the selected build directo
 
 ## Design
 
-The detector estimates the isometric ground field and looks for evidence of the deployment boundary where visible. The planner projects a route through the target and the estimated field center. OpenCV matches static landmarks to follow the map across translation and zoom. The overlay gives touches back to the game as soon as the target is selected.
+The detector fits the ground corners at 9 and 3 o’clock and uses their midpoint as the center. The planner extrapolates in both directions from the target through that midpoint. The two searches check their own deployment boundary when visible. OpenCV matches static landmarks to follow the map across translation and zoom. The overlay gives touches back to the game as soon as the target is selected.
 
 The app’s Android emulator checks used a practice board and replayed captures to exercise screen registration, touch-through, pans and pinches, appearance preferences, and automatic guide cleanup. A verified visual guide still represents an estimate of the equipment’s flight.
 

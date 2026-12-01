@@ -24,18 +24,24 @@ final class FieldFinder {
             // Ratios keep both sides identifiable in bright and dim parts of the same field.
             if(g>67 && r>g*.56f && r<g*.79f && b>g*.233f && b<g*.415f)masks[i]|=256;
             if(g>57 && r>g*.69f && r<g*.93f && b>g*.10f && b<g*.238f)masks[i]|=512;
+            // Night forest: muted brown field versus the surrounding blue-green verge.
+            if(g>42 && r>g*.918f && r<g*1.25f && b>g*.43f && b<g*.75f)masks[i]|=1024;
+            if(g>40 && r>g*.59f && r<g*.892f && b>g*.403f && b<g*.79f)masks[i]|=2048;
+            // Cliff scenery: olive checker tiles meet a less blue, rough grass margin.
+            if(g>70 && r>g*.89f && r<g*1.10f && b>g*.249f && b<g*.38f)masks[i]|=4096;
+            if(g>55 && r>g*.93f && r<g*1.24f && b>g*.10f && b<g*.246f)masks[i]|=8192;
         }
     }
     static Field find(int[] pixels,int w,int h){
         if(w<64 || h<40)return null;
         FieldFinder f=new FieldFinder(pixels,w,h);
-        for(int bit:new int[]{1,4,64,256,16}) {
+        for(int bit:new int[]{1,4,64,256,1024,4096,16}) {
             f.best=null;f.bestScore=0;f.fit(bit);
             if(bit==4 && f.best!=null && f.bestScore>=.54f){
                 Field corroborated=f.borderFit(f.best);
                 if(corroborated!=null)return corroborated;
             }
-            float threshold=bit==16?.85f:(bit==4?.65f:bit==256?.72f:.70f);
+            float threshold=bit==16?.85f:(bit==4?.65f:(bit>=256?.72f:.70f));
             if(f.bestScore>=threshold)return f.best;
         }
         return null;
@@ -98,8 +104,8 @@ final class FieldFinder {
                 int ox=Math.round(cx+1.047f*dx),oy=Math.round(cy+1.047f*dy);
                 if(ix<0||ix>=w||iy<0||iy>=h||ox<0||ox>=w||oy<0||oy>=h*.89f)continue;
                 seen++;
-                if((masks[iy*w+ix]&bit)!=0 || (bit==256 && forestSample(cx,cy,dx,dy,.934f,bit)))inside++;
-                if((masks[oy*w+ox]&(bit<<1))!=0 || (bit==256 && forestSample(cx,cy,dx,dy,1.067f,bit<<1)))outside++;
+                if((masks[iy*w+ix]&bit)!=0 || (bit>=256 && terrainSample(cx,cy,dx,dy,.934f,bit)))inside++;
+                if((masks[oy*w+ox]&(bit<<1))!=0 || (bit>=256 && terrainSample(cx,cy,dx,dy,1.067f,bit<<1)))outside++;
                 if(bit==4){
                     int xx=Math.round(cx+dx),yy=Math.round(cy+dy);
                     if(yy>0 && yy<h-1 && (red[yy*w+xx]||red[(yy-1)*w+xx]||red[(yy+1)*w+xx]))edge++;
@@ -114,7 +120,7 @@ final class FieldFinder {
         if(bit==4)score=.74f*score+.26f*edgeSum/4;
         if(score>bestScore){bestScore=score;best=new Field(cx,cy,rx,ry);}
     }
-    private boolean forestSample(float cx,float cy,float dx,float dy,float radius,int bit){
+    private boolean terrainSample(float cx,float cy,float dx,float dy,float radius,int bit){
         int x=Math.round(cx+radius*dx),y=Math.round(cy+radius*dy);
         return x>=0 && x<w && y>=0 && y<h*.89f && (masks[y*w+x]&bit)!=0;
     }

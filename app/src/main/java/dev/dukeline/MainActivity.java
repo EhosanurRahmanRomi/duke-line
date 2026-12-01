@@ -44,12 +44,12 @@ public final class MainActivity extends Activity {
         TextView name=Palette.text(this,"Duke Line",36,Palette.PAPER,true);line(col,name,0,-2);
         line(col,Palette.text(this,"Dragon Duke  /  Rocket Backpack",15,Palette.MUTED,false),3,-2);
         BoardView hero=new BoardView(this);hero.picture=BoardView.practice();
-        hero.field=new Field(480,248,308,220);hero.route=hero.field.aim(575,215,false);
+        hero.field=new Field(480,248,308,220);hero.drops=hero.field.drops(575,215);
         hero.setBackground(Palette.box(this,0xff182b26,Palette.BORDER,18));hero.setClipToOutline(true);
         line(col,hero,wide?10:20,wide?120:148);
         col=actions;
         line(col,Palette.text(this,"Plan a drop",22,Palette.PAPER,true),wide?0:20,-2);
-        line(col,Palette.text(this,"Tap the circle, then your target’s ground tile. The small ring marks the suggested drop. You can pan, zoom and deploy while the guide follows the village.",15,Palette.MUTED,false),6,-2);
+        line(col,Palette.text(this,"Tap the circle, then your target’s ground tile. Two rings mark opposite approaches and follow the village as you pan or zoom.",15,Palette.MUTED,false),6,-2);
         state=Palette.text(this,"",14,Palette.AMBER,false);line(col,state,0,-2);state.setVisibility(View.GONE);
         line(col,Palette.button(this,OverlayService.running?"Return to game":"Enable floating circle",true,()->{
             if(OverlayService.running)openGame();else startSetup();
@@ -94,11 +94,11 @@ public final class MainActivity extends Activity {
         FrameLayout root=new FrameLayout(this);
         Planner plan=new Planner(this,pic,f,new Planner.Host(){
             public void close(){home();}
-            public void showRoute(Field field,Field.Route route,boolean rev){
-                BoardView view=new BoardView(MainActivity.this);view.picture=pic;view.field=field;view.route=route;
+            public void showDrops(Field.Drops drops){
+                BoardView view=new BoardView(MainActivity.this);view.picture=pic;view.field=f;view.drops=drops;
                 root.removeAllViews();root.addView(view,new FrameLayout.LayoutParams(-1,-1));
                 LinearLayout actions=new LinearLayout(MainActivity.this);actions.setGravity(Gravity.CENTER);
-                view.postDelayed(()->{view.route=null;view.invalidate();},1000L*view.preferences.duration);
+                view.postDelayed(()->{view.drops=null;view.invalidate();},1000L*view.preferences.duration);
                 actions.addView(Palette.button(MainActivity.this,"New target",true,()->practice()));
                 actions.addView(Palette.button(MainActivity.this,"Close",false,()->home()));
                 root.addView(actions,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER_HORIZONTAL|Gravity.BOTTOM));
